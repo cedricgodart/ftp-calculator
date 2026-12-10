@@ -1,11 +1,13 @@
 /*!
- * FTP Calculator / Calculateur FTP · v1.0.0
+ * FTP Calculator / Calculateur FTP · v1.1.0
  * FTP, 7 power zones (Coggan), W/kg and heart-rate zones. FR/EN. No dependencies.
  * https://github.com/cedricgodart/ftp-calculator · MIT License · Cédric Godart (https://cedric.fm)
  *
  * Usage:
  *   <link rel="stylesheet" href="ftp-calculator.css">
  *   <div data-ftp-calculator data-lang="fr"></div>   (data-lang: "fr" | "en", optional)
+ *   data-units: "kg" (kg only), "lb" (starts in lb, kg/lb switch) or "switch" (starts in kg, kg/lb switch).
+ *   Default: "kg" in French, "switch" in English.
  *   <script src="ftp-calculator.js" defer></script>
  *
  * Everything is computed in the browser: no data is sent anywhere.
@@ -17,7 +19,7 @@
 	var I18N = {
 		fr: {
 			tabs: { known: "FTP connue", test: "Résultat d'un test", guess: "Jamais testé", hr: "Zones cardiaques" },
-			ftp: "FTP (watts)", weight: "Poids (kg, facultatif)", weightReq: "Poids (kg)",
+			ftp: "FTP (watts)", weight: "Poids ({u}, facultatif)", weightReq: "Poids ({u})", units: "Unités",
 			testType: "Type de test",
 			tests: { ramp: "Test rampe (paliers d'1 minute)", "20": "Test de 20 minutes", "60": "Effort d'1 heure" },
 			testLabel: { ramp: "Meilleure minute du test (W)", "20": "Puissance moyenne sur 20 min (W)", "60": "Puissance moyenne sur 1 h (W)" },
@@ -53,7 +55,7 @@
 		},
 		en: {
 			tabs: { known: "Known FTP", test: "Test result", guess: "Never tested", hr: "Heart-rate zones" },
-			ftp: "FTP (watts)", weight: "Weight (kg, optional)", weightReq: "Weight (kg)",
+			ftp: "FTP (watts)", weight: "Weight ({u}, optional)", weightReq: "Weight ({u})", units: "Units",
 			testType: "Test type",
 			tests: { ramp: "Ramp test (1-minute steps)", "20": "20-minute test", "60": "1-hour effort" },
 			testLabel: { ramp: "Best minute of the test (W)", "20": "Average power over 20 min (W)", "60": "Average power over 1 h (W)" },
@@ -126,6 +128,11 @@
 		var dec = function (x, d) { var s = x.toFixed(d); return lang === "fr" ? s.replace(".", ",") : s; };
 		var pctSign = lang === "fr" ? " %" : "%";
 		var range = function (a, b, unit) { return a + t.to + b + (unit || ""); };
+		var unitsMode = el.getAttribute("data-units") || (lang === "en" ? "switch" : "kg");
+		var unit = unitsMode === "lb" ? "lb" : "kg";
+		var LB = 0.45359237;
+		var wLabel = function (s) { return s.replace("{u}", unit); };
+		var wPh = function () { return t.ex + (unit === "lb" ? " 160" : " 72"); };
 		var field = function (name, label, attrs) { return '<div><label for="' + id(name) + '">' + esc(label) + '</label><input id="' + id(name) + '" type="number" ' + attrs + "></div>"; };
 
 		el.classList.add("ftp-calc");
@@ -134,10 +141,14 @@
 				["known", "test", "guess", "hr"].map(function (k, i) {
 					return '<button class="fc-tab" role="tab" type="button" data-tab="' + k + '" aria-selected="' + (i === 0) + '">' + esc(t.tabs[k]) + "</button>";
 				}).join("") +
+				(unitsMode === "kg" ? "" :
+					'<div class="fc-units" role="radiogroup" aria-label="' + esc(t.units) + '">' +
+						["kg", "lb"].map(function (u) { return '<button type="button" class="fc-unit" role="radio" data-unit="' + u + '" aria-checked="' + (u === unit) + '">' + u + "</button>"; }).join("") +
+					"</div>") +
 			"</div>" +
 			'<div class="fc-panel" data-panel="known"><div class="fc-grid">' +
 				field("ftp", t.ftp, 'inputmode="numeric" min="50" max="600" placeholder="' + t.ex + ' 200"') +
-				field("weight", t.weight, 'inputmode="decimal" min="30" max="200" placeholder="' + t.ex + ' 72"') +
+				field("weight", wLabel(t.weight), 'inputmode="decimal" min="30" max="450" placeholder="' + wPh() + '"') +
 			"</div></div>" +
 			'<div class="fc-panel" data-panel="test" hidden><div class="fc-grid">' +
 				'<div><label for="' + id("testtype") + '">' + esc(t.testType) + '</label><select id="' + id("testtype") + '">' +
@@ -148,7 +159,7 @@
 			'<button class="fc-btn" type="button" data-use="test">' + esc(t.useTest) + "</button></div>" +
 			'<div class="fc-panel" data-panel="guess" hidden><div class="fc-grid">' +
 				'<div><label for="' + id("sex") + '">' + esc(t.sex) + '</label><select id="' + id("sex") + '"><option value="m">' + esc(t.male) + '</option><option value="f">' + esc(t.female) + "</option></select></div>" +
-				field("gweight", t.weightReq, 'inputmode="decimal" min="30" max="200" placeholder="' + t.ex + ' 72"') +
+				field("gweight", wLabel(t.weightReq), 'inputmode="decimal" min="30" max="450" placeholder="' + wPh() + '"') +
 				'<div><label for="' + id("freq") + '">' + esc(t.freq) + '</label><select id="' + id("freq") + '">' +
 					t.freqs.map(function (f, i) { return '<option value="' + i + '"' + (i === 1 ? " selected" : "") + ">" + esc(f) + "</option>"; }).join("") +
 				"</select></div>" +
@@ -162,6 +173,8 @@
 
 		var $ = function (n) { return el.querySelector("#" + id(n)); };
 		var num = function (n) { var v = parseFloat(String($(n).value).replace(",", ".")); return isFinite(v) && v > 0 ? v : null; };
+		// Weight as entered, always converted to kg for the maths
+		var kgOf = function (n) { var v = num(n); return v && unit === "lb" ? v * LB : v; };
 		var out = el.querySelector(".fc-result");
 		var current = "known";
 
@@ -189,12 +202,12 @@
 			var h = "";
 			if (current === "known") {
 				var ftp = num("ftp");
-				if (ftp) h = powerTable(ftp, num("weight"));
+				if (ftp) h = powerTable(ftp, kgOf("weight"));
 			} else if (current === "test") {
 				var w = num("testw");
 				if (w) h = '<div class="fc-big">' + Math.round(w * TEST_FACTOR[$("testtype").value]) + " W<small>" + t.estimated + "</small></div>";
 			} else if (current === "guess") {
-				var kg = num("gweight");
+				var kg = kgOf("gweight");
 				if (kg) {
 					var r = GUESS[$("sex").value][+$("freq").value];
 					h = '<div class="fc-big">' + range(Math.round(r[0] * kg), Math.round(r[1] * kg)) + " W<small>" + t.range + "</small></div>" +
@@ -226,6 +239,23 @@
 
 		el.querySelectorAll(".fc-tab").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-tab")); }); });
 		el.querySelectorAll("input, select").forEach(function (i) { i.addEventListener("input", render); });
+		// kg / lb switch: weights already entered are converted
+		el.querySelectorAll(".fc-unit").forEach(function (b) {
+			b.addEventListener("click", function () {
+				var next = b.getAttribute("data-unit");
+				if (next === unit) return;
+				["weight", "gweight"].forEach(function (n) {
+					var v = num(n);
+					if (v) $(n).value = Math.round(next === "lb" ? v / LB : v * LB);
+				});
+				unit = next;
+				el.querySelectorAll(".fc-unit").forEach(function (u) { u.setAttribute("aria-checked", String(u.getAttribute("data-unit") === unit)); });
+				el.querySelector('label[for="' + id("weight") + '"]').textContent = wLabel(t.weight);
+				el.querySelector('label[for="' + id("gweight") + '"]').textContent = wLabel(t.weightReq);
+				$("weight").placeholder = $("gweight").placeholder = wPh();
+				render();
+			});
+		});
 		$("testtype").addEventListener("change", function () {
 			el.querySelector(".fc-testlabel").textContent = t.testLabel[this.value];
 			el.querySelector(".fc-testhint").textContent = t.testHint[this.value];
@@ -238,8 +268,8 @@
 					var w = num("testw");
 					if (w) ftp = w * TEST_FACTOR[$("testtype").value];
 				} else {
-					var kg = num("gweight");
-					if (kg) { var r = GUESS[$("sex").value][+$("freq").value]; ftp = kg * (r[0] + r[1]) / 2; $("weight").value = kg; }
+					var kg = kgOf("gweight");
+					if (kg) { var r = GUESS[$("sex").value][+$("freq").value]; ftp = kg * (r[0] + r[1]) / 2; $("weight").value = $("gweight").value; }
 				}
 				if (ftp) { $("ftp").value = Math.round(ftp); show("known"); }
 			});
@@ -249,7 +279,7 @@
 	function init(root) { (root || document).querySelectorAll("[data-ftp-calculator]").forEach(mount); }
 
 	// Public API: FtpCalculator.mount(element) for dynamically inserted elements
-	window.FtpCalculator = { mount: mount, init: init, version: "1.0.0" };
+	window.FtpCalculator = { mount: mount, init: init, version: "1.1.0" };
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { init(); });
 	else init();
 })();

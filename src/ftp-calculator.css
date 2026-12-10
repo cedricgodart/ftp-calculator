@@ -1,5 +1,5 @@
 /*!
- * FTP Calculator / Calculateur FTP · v1.0.0 · MIT License
+ * FTP Calculator / Calculateur FTP · v1.1.0 · MIT License
  * Every rule is scoped under .ftp-calc so it never leaks into the host site.
  * Theme it by overriding the custom properties below on .ftp-calc (or a parent).
  */
@@ -45,6 +45,9 @@
 .ftp-calc .fc-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0 0 1.3rem; }
 .ftp-calc .fc-tab { border: 1px solid var(--fc-border); background: transparent; color: var(--fc-muted); border-radius: 999px; padding: 0.5rem 0.95rem; font: inherit; font-size: 0.9rem; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
 .ftp-calc .fc-tab:hover { border-color: var(--fc-accent); color: var(--fc-text); }
+.ftp-calc .fc-units { display: inline-flex; margin-left: auto; border: 1px solid var(--fc-border); border-radius: 999px; padding: 2px; }
+.ftp-calc .fc-unit { border: 0; background: transparent; color: var(--fc-muted); border-radius: 999px; padding: 0.4rem 0.75rem; font: inherit; font-size: 0.82rem; cursor: pointer; }
+.ftp-calc .fc-unit[aria-checked="true"] { background: var(--fc-text); color: var(--fc-bg); font-weight: 600; }
 .ftp-calc .fc-tab[aria-selected="true"] { background: var(--fc-accent); border-color: var(--fc-accent); color: var(--fc-on-accent); font-weight: 600; }
 .ftp-calc .fc-panel[hidden] { display: none; }
 .ftp-calc .fc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.9rem; }

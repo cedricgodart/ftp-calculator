@@ -14,6 +14,7 @@
  *   lang   "fr" | "en"             defaults to the page's <html lang>, then the browser
  *   theme  "light" | "dark" | auto auto follows prefers-color-scheme
  *   accent CSS colour              overrides --fc-accent
+ *   units  "kg" | "lb" | "switch"  defaults to "kg" in French, "switch" (kg/lb) in English
  */
 import "../src/ftp-calculator.css";
 
@@ -21,11 +22,12 @@ interface Props {
 	lang?: "fr" | "en";
 	theme?: "light" | "dark";
 	accent?: string;
+	units?: "kg" | "lb" | "switch";
 }
-const { lang, theme, accent } = Astro.props;
+const { lang, theme, accent, units } = Astro.props;
 ---
 
-<div data-ftp-calculator data-lang={lang} data-theme={theme} style={accent ? `--fc-accent:${accent}` : undefined}></div>
+<div data-ftp-calculator data-lang={lang} data-theme={theme} data-units={units} style={accent ? `--fc-accent:${accent}` : undefined}></div>
 
 <script>
 	import "../src/ftp-calculator.js";

@@ -4,7 +4,7 @@ Calculateur de FTP et de zones de puissance pour le spinning, l'indoor cycling e
 
 *An embeddable FTP and power-zone calculator for spinning, indoor cycling and cycling. French and English, no dependencies, everything runs in the browser. [English below](#english).*
 
-**En ligne :** [cedric.fm/spinning/ftp](https://cedric.fm/spinning/ftp/) · **Démo :** `index.html`
+**En ligne :** [cedric.fm/spinning/ftp](https://cedric.fm/spinning/ftp/) (français) · [cedric.fm/en/ftp-calculator](https://cedric.fm/en/ftp-calculator/) (English) · **Démo :** `index.html`
 
 ## Ce qu'il fait
 
@@ -33,6 +33,7 @@ Copier `src/ftp-calculator.css` et `src/ftp-calculator.js`, puis :
 
 - `data-lang` : `fr` ou `en`. Sans cet attribut, la langue de la page (`<html lang>`) puis celle du navigateur sont utilisées.
 - `data-theme` : `light` ou `dark`. Sans cet attribut, le thème suit le réglage clair ou sombre de l'appareil.
+- `data-units` : `kg` (kilos seuls), `lb` (démarre en livres, avec bascule kg/lb) ou `switch` (démarre en kilos, avec bascule). Par défaut : `kg` en français, `switch` en anglais. Les poids déjà saisis sont convertis à la bascule ; le W/kg reste toujours en kilos.
 - Plusieurs calculateurs peuvent cohabiter sur une même page.
 - Pour un élément ajouté après le chargement : `FtpCalculator.mount(element)`.
 
@@ -46,6 +47,8 @@ import FtpCalculator from "../components/FtpCalculator.astro";
 ---
 <FtpCalculator lang="fr" accent="#ff6b4a" />
 ```
+
+Props : `lang`, `theme`, `accent` et `units` (mêmes valeurs que `data-units`).
 
 ### WordPress
 
@@ -102,7 +105,7 @@ MIT, voir [LICENSE](LICENSE). Un lien vers [cedric.fm/spinning/ftp](https://cedr
 
 An embeddable FTP and power-zone calculator for spinning, indoor cycling and cycling, in French and English. No dependencies, no cookies, no network requests: everything is computed in the browser.
 
-**Live:** [cedric.fm/spinning/ftp](https://cedric.fm/spinning/ftp/) (French) · **Demo:** `index.html` (FR/EN switch)
+**Live:** [cedric.fm/en/ftp-calculator](https://cedric.fm/en/ftp-calculator/) (English) · [cedric.fm/spinning/ftp](https://cedric.fm/spinning/ftp/) (French) · **Demo:** `index.html` (FR/EN switch)
 
 ### Features
 
@@ -121,8 +124,9 @@ An embeddable FTP and power-zone calculator for spinning, indoor cycling and cyc
 
 - `data-lang`: `fr` or `en` (falls back to `<html lang>`, then the browser language)
 - `data-theme`: `light` or `dark` (defaults to the device setting)
+- `data-units`: `kg` (kilograms only), `lb` (starts in pounds, with a kg/lb switch) or `switch` (starts in kg, with the switch). Defaults: `kg` in French, `switch` in English. Weights already entered are converted when switching; W/kg always stays per kilogram
 - Several calculators can live on one page; call `FtpCalculator.mount(element)` for elements added later
-- Astro/EmDash: use `astro/FtpCalculator.astro` (`<FtpCalculator lang="en" accent="#ff6b4a" />`)
+- Astro/EmDash: use `astro/FtpCalculator.astro` (`<FtpCalculator lang="en" accent="#ff6b4a" units="lb" />`)
 - Theme it with the `--fc-*` CSS custom properties listed above; all styles are scoped under `.ftp-calc`
 - Texts live in the `I18N` object at the top of `src/ftp-calculator.js`: duplicate the `en` block to add a language
 
@@ -132,8 +136,8 @@ The "Never tested" ranges (`GUESS` object) are indicative starting points, not s
 
 ### Transparency
 
-This code was written by Claude (Anthropic) under the direction of Cédric Godart, a certified spinning instructor who specified the tool, reviewed the content and runs it in production on [cedric.fm](https://cedric.fm/spinning/ftp/).
+This code was written by Claude (Anthropic) under the direction of Cédric Godart, a certified spinning instructor who specified the tool, reviewed the content and runs it in production on [cedric.fm](https://cedric.fm/en/ftp-calculator/).
 
 ### License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). A link to [cedric.fm/en/ftp-calculator](https://cedric.fm/en/ftp-calculator/) is always appreciated, but not required.
